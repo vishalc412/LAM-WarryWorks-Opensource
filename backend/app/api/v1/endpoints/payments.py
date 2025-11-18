@@ -1,23 +1,18 @@
 """Payment Processing API Endpoints"""
 
-from fastapi import APIRouter, Depends
+from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy.ext.asyncio import AsyncSession
-from pydantic import BaseModel
+from typing import Optional
 from uuid import UUID
 from decimal import Decimal
+import logging
 
 from app.core.database import get_db
 from app.core.security import get_current_user
+from app.schemas import PaymentCreate, PaymentResponse, SuccessResponse
 
 router = APIRouter()
-
-
-class PaymentCreate(BaseModel):
-    """Payment creation model"""
-    loan_id: UUID
-    payment_amount: Decimal
-    payment_mode: str
-    transaction_id: Optional[str] = None
+logger = logging.getLogger(__name__)
 
 
 @router.post("/", summary="Record Payment")
